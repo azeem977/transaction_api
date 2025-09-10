@@ -1,0 +1,431 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Expense Tracker — Transactions</title>
+
+  <!-- Modern minimal styling -->
+  <style>
+    :root{
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --danger: #ef4444;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(22, 28, 37, 0.08);
+      --maxw: 980px;
+    }
+
+    *{box-sizing:border-box}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  height: 100vh; /* full screen */
+  margin: 0;
+  display: flex;
+  justify-content: center; /* horizontal center */
+  align-items: center;     /* vertical center */
+  background: linear-gradient(135deg, #74ebd5, #9face6); /* gradient background */
+  color: #333;
+}
+
+
+
+
+
+    .container{
+      width:100%;
+      max-width:var(--maxw);
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:22px;
+    }
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#60a5fa,#7c3aed);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:var(--shadow);
+    }
+    h1{font-size:20px;margin:0}
+    .subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+
+    /* top cards */
+    .top{
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:20px;
+      margin-bottom:22px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .summary{
+      display:flex;
+      gap:18px;
+      align-items:center;
+    }
+    .balance{
+      font-size:28px;font-weight:700;color:#0b1220;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:4px;
+    }
+
+    /* form */
+    form#transactionForm{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    label{font-size:13px;color:#334155;font-weight:600;margin-bottom:6px}
+    input, textarea, select {
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #e6e9ef;
+      font-size:14px;
+      background:transparent;
+      outline:none;
+    }
+    textarea{min-height:70px;resize:vertical}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+
+    .actions{display:flex;gap:10px;margin-top:8px}
+    .btn {
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;
+    }
+    .btn-primary{background:var(--accent);color:white}
+    .btn-ghost{background:#f8fafc;border:1px solid #e6eefb;color:#0f172a}
+    .btn-danger{background:var(--danger);color:white}
+
+    /* list */
+    #transactions{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+    .tx {
+      display:flex;align-items:center;gap:16px;justify-content:space-between;
+      padding:14px;border-radius:12px;background:linear-gradient(180deg,#ffffff,var(--glass));box-shadow:0 6px 20px rgba(8,15,35,0.06);
+      border:1px solid rgba(14,22,32,0.04);
+    }
+    .tx-left{display:flex;gap:14px;align-items:center;min-width:0}
+    .avatar{
+      width:56px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;
+      background:linear-gradient(135deg,#a78bfa,#60a5fa);
+      flex-shrink:0;
+    }
+    .tx-info{min-width:0}
+    .tx-title{font-weight:700;color:#0b1220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tx-sub{color:var(--muted);font-size:13px;margin-top:6px}
+
+    .tx-right{display:flex;align-items:center;gap:18px}
+    .amount{font-weight:800;font-size:16px;min-width:120px;text-align:right}
+    .amount.credit{color:var(--success)}
+    .amount.debit{color:var(--danger)}
+
+    .tx-actions{display:flex;gap:8px;align-items:center}
+    .icon-btn{
+      display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:none;background:#f6f8fb;cursor:pointer;
+    }
+    .icon-btn:hover{transform:translateY(-2px)}
+
+    /* responsive */
+    @media (max-width:880px){
+      .top{grid-template-columns:1fr}
+      .balance{font-size:22px}
+      .tx-right{flex-direction:column;align-items:flex-end}
+      .amount{min-width:unset}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">EX</div>
+        <div>
+          <h1>Expense Tracker</h1>
+          <div class="subtitle">Add — Edit — Delete your transactions</div>
+        </div>
+      </div>
+
+      <div style="text-align:right">
+        <div style="font-weight:700">Welcome</div>
+        <div class="meta">Local demo • Django + DRF</div>
+      </div>
+    </header>
+
+    <div class="top">
+      <!-- Left: Transactions list -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div class="meta">Your balance</div>
+            <div class="balance" id="balance"> ₨ 0.00</div>
+          </div>
+          <div class="meta" id="counts">0 transactions</div>
+        </div>
+
+        <ul id="transactions" aria-live="polite"></ul>
+      </div>
+
+      <!-- Right: Form card -->
+      <div class="card">
+        <h3 id="formTitle" style="margin:0 0 10px 0">Add Transaction</h3>
+
+        <form id="transactionForm" novalidate>
+          {% csrf_token %}
+          <input type="hidden" id="editId" />
+
+          <label for="title">Title / Details</label>
+          <textarea id="title" name="title" placeholder="e.g. Salary, Freelance, Groceries" required></textarea>
+
+          <div class="row">
+            <div>
+              <label for="amount">Amount</label>
+              <input id="amount" name="amount" type="number" step="0.01" placeholder="0.00" required />
+            </div>
+
+            <div>
+              <label for="typeId">Type</label>
+              <select id="typeId" name="transaction_type" required>
+                <option value="CREDIT">CREDIT</option>
+                <option value="DEBIT">DEBIT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="submitBtn" type="submit">➕ Add</button>
+            <button type="button" id="cancelBtn" class="btn btn-ghost" style="display:none">Cancel</button>
+            <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS: fetch + UI logic -->
+  <script>
+    // ---------- CSRF helper ----------
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + "=")) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // ---------- state ----------
+    let editId = null;         // id being edited or null
+    const transactionsEl = document.getElementById('transactions');
+    const balanceEl = document.getElementById('balance');
+    const countsEl = document.getElementById('counts');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    // ---------- fetch & render ----------
+    async function getData(){
+      try {
+        const res = await fetch('/api/get-transactions/');
+        const json = await res.json();
+        const items = json.data || [];
+        renderList(items);
+        updateSummary(items);
+      } catch(err){
+        console.error('Failed fetching transactions:', err);
+        transactionsEl.innerHTML = '<li style="color:#ef4444">Unable to load transactions</li>';
+      }
+    }
+
+    function renderList(items){
+      transactionsEl.innerHTML = '';
+      if (!items.length){
+        transactionsEl.innerHTML = '<li style="color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">No transactions yet</li>';
+        countsEl.textContent = '0 transactions';
+        return;
+      }
+      countsEl.textContent = items.length + (items.length>1 ? ' transactions' : ' transaction');
+
+      items.forEach(tx=>{
+        const li = document.createElement('li');
+        li.className = 'tx';
+
+        // avatar initial
+        const initial = (tx.title||'').trim().charAt(0).toUpperCase() || 'T';
+
+        // type class and formatted amount
+        const isCredit = tx.transaction_type === 'CREDIT';
+        const amountClass = isCredit? 'amount credit' : 'amount debit';
+        const sign = isCredit ? '+' : '-';
+        const formatted = sign + ' ' + Number(tx.amount).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+
+        li.innerHTML = `
+          <div class="tx-left">
+            <div class="avatar">${initial}</div>
+            <div class="tx-info">
+              <div class="tx-title">${escapeHtml(tx.title)}</div>
+              <div class="tx-sub">${new Date(tx.created_at || tx.id*1000).toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="tx-right">
+            <div class="${amountClass}">${formatted}</div>
+            <div class="tx-actions">
+              <button class="icon-btn" title="Edit" onclick='startEdit(${JSON.stringify(tx)})'>✏️</button>
+              <button class="icon-btn" title="Delete" onclick="confirmDelete(${tx.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+        transactionsEl.appendChild(li);
+      });
+    }
+
+    // ---------- safety escape for title text ----------
+    function escapeHtml(s){
+      if (!s) return '';
+      return String(s).replace(/[&<>"']/g, function(ch){
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+      });
+    }
+
+    // ---------- update top summary ----------
+    function updateSummary(items){
+      let balance = 0;
+      items.forEach(tx=>{
+        const num = Number(tx.amount) || 0;
+        if (tx.transaction_type === 'CREDIT') balance += num;
+        else balance -= Math.abs(num);
+      });
+      balanceEl.textContent = '₨ ' + balance.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    // ---------- add / update flow ----------
+    function startEdit(obj){
+      // populate the form and enter edit mode
+      document.getElementById('title').value = obj.title;
+      document.getElementById('amount').value = obj.amount;
+      document.getElementById('typeId').value = obj.transaction_type;
+      editId = obj.id;
+      formTitle.innerText = 'Edit Transaction';
+      submitBtn.innerText = '✏️ Update';
+      cancelBtn.style.display = 'inline-flex';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function cancelEdit(){
+      editId = null;
+      formTitle.innerText = 'Add Transaction';
+      submitBtn.innerText = '➕ Add';
+      cancelBtn.style.display = 'none';
+      document.getElementById('transactionForm').reset();
+    }
+
+    async function confirmDelete(id){
+      if (!confirm('Delete this transaction?')) return;
+      try {
+        const res = await fetch(`/api/delete-transaction/${id}/`, {
+          method:'DELETE',
+          headers:{ 'X-CSRFToken': csrftoken }
+        });
+        await res.json();
+        getData();
+      } catch(err){
+        console.error('Delete failed', err);
+        alert('Could not delete');
+      }
+    }
+
+    // form submit (add or update)
+    document.getElementById('transactionForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('title').value.trim(),
+        amount: parseFloat(document.getElementById('amount').value) || 0,
+        transaction_type: document.getElementById('typeId').value
+      };
+
+      // Basic client-side validation
+      if (!data.title){
+        alert('Enter a title');
+        return;
+      }
+
+      try {
+        let url = '/api/add-transaction/';
+        let method = 'POST';
+
+        if (editId){
+          url = `/api/update-transaction/${editId}/`;
+          method = 'PUT';
+        }
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type':'application/json',
+            'X-CSRFToken': csrftoken
+          },
+          body: JSON.stringify(data)
+        });
+
+        const json = await res.json();
+
+        // If backend returned errors, show them:
+        if (res.status >= 400){
+          console.error('Server error:', json);
+          alert('Error: ' + (json.detail || JSON.stringify(json)));
+          return;
+        }
+
+        // Success → refresh, reset form
+        await getData();
+        this.reset();
+        cancelEdit();
+      } catch(err){
+        console.error('Save failed', err);
+        alert('Could not save transaction');
+      }
+    });
+
+    // clear button handler
+    clearBtn.addEventListener('click', ()=>{
+      document.getElementById('transactionForm').reset();
+    });
+
+    cancelBtn.addEventListener('click', cancelEdit);
+
+    // initial load
+    document.addEventListener('DOMContentLoaded', getData);
+  </script>
+</body>
+</html>
